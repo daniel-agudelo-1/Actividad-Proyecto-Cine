@@ -1,0 +1,42 @@
+﻿
+
+
+@model IEnumerable<CineMas.Models.Movie>
+
+@{
+    ViewData["Title"] = "Películas";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">🎬 Lista de Películas</h1>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Género</th>
+                    <th>decripcion</th>
+                    <th>Año</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var movie in Model)
+                {
+                    <tr>
+                        <td>@movie.Title</td>
+                        <td>@movie.Genre</td>
+                        <td>@movie.Synopsis</td>
+                        <td>@movie.ReleaseYear</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No hay películas registradas.</p>
+    }
+</div>
+

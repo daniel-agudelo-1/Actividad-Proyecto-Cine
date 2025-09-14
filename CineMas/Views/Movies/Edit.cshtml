@@ -1,0 +1,81 @@
+﻿@model CineMas.Models.Movie
+
+@{
+    ViewData["Title"] = "Editar";
+}
+
+<h1>Editar Película</h1>
+
+<h4>Movie</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit" asp-controller="Movies" enctype="multipart/form-data" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Synopsis" class="control-label"></label>
+                <input asp-for="Synopsis" class="form-control" />
+                <span asp-validation-for="Synopsis" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Director" class="control-label"></label>
+                <input asp-for="Director" class="form-control" />
+                <span asp-validation-for="Director" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Genre" class="control-label"></label>
+                <input asp-for="Genre" class="form-control" />
+                <span asp-validation-for="Genre" class="text-danger"></span>
+            </div>
+
+            <!-- Mostrar PosterPath en solo lectura -->
+            <div class="form-group">
+                <label asp-for="PosterPath" class="control-label"></label>
+                <input type="text" asp-for="PosterPath" class="form-control" readonly />
+                <span asp-validation-for="PosterPath" class="text-danger"></span>
+            </div>
+
+            <!-- Campo para subir nuevo poster -->
+            <div class="form-group">
+                <label for="PosterFile" class="control-label">Cambiar Poster</label>
+                <input type="file" name="PosterFile" class="form-control" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.PosterPath))
+            {
+                <div class="form-group">
+                    <p>Póster actual:</p>
+                    <img src="@Model.PosterPath" alt="Poster" style="max-width:150px;" />
+                </div>
+            }
+
+            <!-- Mostrar CreatedAt solo como información -->
+            <div class="form-group">
+                <label class="control-label">Fecha de creación</label>
+                <input class="form-control" value="@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")" disabled />
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Guardar" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

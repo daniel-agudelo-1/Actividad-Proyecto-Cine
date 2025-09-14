@@ -1,0 +1,137 @@
+﻿@model CineMas.Models.PaginatedList<CineMas.Models.Movie>
+
+@{
+    ViewData["Title"] = "Películas";
+    var currentSearch = ViewData["CurrentFilter"] as string ?? "";
+    var currentGenre = ViewData["CurrentGenre"] as string ?? "";
+    var genres = ViewBag.Genres as List<string> ?? new List<string>();
+}
+
+<h1 class="mb-4">Películas</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create">➕ Nueva Película</a></p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="searchString" value="@currentSearch" class="form-control" placeholder="Buscar por título..." />
+    </div>
+    <div class="col-md-3">
+        <select name="genre" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var g in genres)
+            {
+                if (g == currentGenre)
+                {
+                    <option value="@g" selected="selected">@g</option>
+                }
+                else
+                {
+                    <option value="@g">@g</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-success" type="submit">🔍 Filtrar</button>
+    </div>
+</form>
+
+@if (Model != null && Model.Any())
+{
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+        @foreach (var item in Model)
+        {
+            <div class="card shadow-sm" style="width: 200px;">
+                <img src="@(string.IsNullOrEmpty(item.PosterPath) ? "/images/posters/placeholder.png" : item.PosterPath)"
+                     class="card-img-top movie-poster" alt="@item.Title" />
+                <div class="card-body">
+                    <h5 class="card-title">@item.Title (@(item.ReleaseYear?.ToString() ?? ""))</h5>
+                    @{
+                        var synopsisSafe = item.Synopsis ?? "Sin descripción";
+                        var shortSynopsis = synopsisSafe.Length > 120 ? synopsisSafe.Substring(0, 120) + "..." : synopsisSafe;
+                    }
+                    <p class="card-text">@shortSynopsis</p>
+                    <p class="card-text"><small class="text-muted">@item.Director - @item.Genre</small></p>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+
+                    @* ✅ Acciones solo si hay login *@
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                  onsubmit="return confirm('¿Eliminar esta película?');"
+                                  style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer text-center">
+                    <form asp-controller="Ratings" asp-action="Rate" method="post" class="d-flex justify-content-center">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="MovieId" value="@item.Id" />
+                        <select name="Value" class="form-select form-select-sm me-2" style="width:100px;">
+                            <option value="1">⭐ </option>
+                            <option value="2">⭐⭐ </option>
+                            <option value="3" selected>⭐⭐⭐ </option>
+                            <option value="4">⭐⭐⭐⭐ </option>
+                            <option value="5">⭐⭐⭐⭐⭐ </option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Calificar</button>
+                    </form>
+
+                    <div class="mt-2">
+                        @if (item.Ratings != null && item.Ratings.Any())
+                        {
+                            var avg = item.Ratings.Average(r => r.Value);
+                            <div>
+                                <small class="text-muted">@String.Format("{0:0.0}", avg) ⭐</small>
+                                <small class="text-muted"> (@item.Ratings.Count() votos)</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <small class="text-muted">Sin votos</small>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <nav aria-label="Paginación" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" asp-route-pageNumber="@(Model.PageIndex - 1)" asp-route-searchString="@currentSearch" asp-route-genre="@currentGenre">Anterior</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Página @Model.PageIndex de @Model.TotalPages</span></li>
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link" asp-route-pageNumber="@(Model.PageIndex + 1)" asp-route-searchString="@currentSearch" asp-route-genre="@currentGenre">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}
+else
+{
+    <p>No hay películas para mostrar.</p>
+}

@@ -1,0 +1,68 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* 🎬 Estilos para galería de películas */
+.movie-gallery {
+    display: flex;
+    flex-wrap: wrap; /* Permite que las imágenes pasen a la siguiente fila */
+    gap: 15px; /* Espacio entre imágenes */
+    justify-content: center; /* Centra el contenido */
+}
+
+.movie-gallery img {
+        width: 175px; /* Ancho fijo */
+        height: 275px; /* Alto fijo */
+        object-fit: cover; /* Mantiene proporción sin deformar */
+        border-radius: 8px; /* Bordes redondeados (opcional) */
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2); /* Sombras suaves */
+        transition: transform 0.3s ease-in-out;
+    }
+
+.movie-gallery img:hover {
+            transform: scale(1.05); /* Efecto de zoom al pasar el mouse */
+        }
+
+/* 🎬 Ajuste de tamaño fijo para pósters */
+.movie-poster {
+    width: 175px; /* Ancho fijo */
+    height: 275px; /* Alto fijo */
+    object-fit: cover; /* Rellena el espacio manteniendo proporción */
+    margin: 0 auto; /* Centrar dentro de la card */
+    display: block;
+}
+.card {
+    align-items: center; /* centra contenido dentro de la card */
+}
+.card img {
+    width: 175px;
+    height: 275px;
+    object-fit: cover; /* Ajusta la imagen sin deformarla */
+    display: block;
+    margin: 0 auto; /* Centrar dentro del contenedor */
+    }
+
+.card {
+    width: 175px; /* Igual al ancho de la imagen */
+    margin: 10px; /* Espacio entre tarjetas */
+    text-align: center;
+}

@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Gráfica de Calificaciones";
+}
+
+<h2 class="mb-4">📊 Promedio de Calificaciones por Película</h2>
+
+<canvas id="ratingsChart" width="400" height="200"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        async function loadChart() {
+            const response = await fetch('/Movies/GetRatingsData');
+            const data = await response.json();
+
+            const titles = data.map(d => d.title);
+            const averages = data.map(d => d.average);
+
+            const ctx = document.getElementById('ratingsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar', // Puedes cambiar a 'pie' si quieres pastel
+                data: {
+                    labels: titles,
+                    datasets: [{
+                        label: 'Promedio de calificación',
+                        data: averages,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.raw.toFixed(1)} ⭐`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            title: { display: true, text: 'Calificación promedio' }
+                        }
+                    }
+                }
+            });
+        }
+
+        loadChart();
+    </script>
+}

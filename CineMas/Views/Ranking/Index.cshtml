@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Ranking de Películas";
+}
+
+<h1>Top 5 Películas</h1>
+
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Título</th>
+            <th>Promedio</th>
+            <th>Votos</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Movie.Title</td>
+                <td>@item.Avg.ToString("0.0")</td>
+                <td>@item.Count</td>
+            </tr>
+        }
+    </tbody>
+</table>

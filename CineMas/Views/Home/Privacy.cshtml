@@ -1,0 +1,50 @@
+﻿@model IEnumerable<CineMas.Models.Movie>
+
+@{
+    ViewData["Title"] = "Ranking de Películas";
+}
+
+<h1 class="mb-4">🏆 Ranking de Películas</h1>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Posición</th>
+                <th>Póster</th>
+                <th>Título</th>
+                <th>Director</th>
+                <th>Género</th>
+                <th>Promedio</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int pos = 1;
+            }
+            @foreach (var movie in Model)
+            {
+                var promedio = movie.Ratings != null && movie.Ratings.Any()
+                ? movie.Ratings.Average(r => r.Value).ToString("0.0")
+                : "Sin votos";
+                <tr>
+                    <td>@pos</td>
+                    <td>
+                        <img src="@(string.IsNullOrEmpty(movie.PosterPath) ? "/images/posters/placeholder.png" : movie.PosterPath)"
+                             class="movie-poster" alt="@movie.Title" />
+                    </td>
+                    <td>@movie.Title (@movie.ReleaseYear)</td>
+                    <td>@movie.Director</td>
+                    <td>@movie.Genre</td>
+                    <td>@promedio ⭐</td>
+                </tr>
+                pos++;
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No hay películas calificadas aún.</p>
+}
